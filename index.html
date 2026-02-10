@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Alejandrita ❣️</title>
+    <style>
+        /* Reset y estilos base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background-color: #ff9a9e;
+            background-image: linear-gradient(to top, #fad0c4 0%, #ffd1ff 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Evita scroll si el botón se sale un poco */
+            text-align: center;
+        }
+
+        /* Contenedor principal tipo tarjeta */
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+            min-height: 400px; /* Altura mínima para que el botón tenga espacio */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #d63384;
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            line-height: 1.4;
+            transition: color 0.3s;
+        }
+
+        .img-decoration {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Contenedor de botones */
+        .buttons {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap; /* Para que no se rompa si crece mucho */
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            outline: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #btn-si {
+            background-color: #28a745;
+            color: white;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            z-index: 10; /* Siempre encima */
+        }
+
+        #btn-no {
+            background-color: #dc3545;
+            color: white;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+            position: relative; /* Cambiará a absolute via JS */
+        }
+
+        /* Pantalla final oculta */
+        .success-message {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 1s;
+        }
+
+        .success-message h2 {
+            color: #d63384;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .success-message p {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        /* Animaciones */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container" id="main-container">
+        <div id="question-screen">
+            <div class="img-decoration">💌</div>
+            <h1 id="main-text">¿Alejandra, quieres ser mi San Valentín?</h1>
+            
+            <div class="buttons">
+                <button id="btn-si">Chi</button>
+                <button id="btn-no">Nel</button>
+            </div>
+        </div>
+
+        <div class="success-message" id="success-screen">
+            <div class="img-decoration">💖</div>
+            <h2>Sabia q dirias que si, te quiero ❣️</h2>
+            <p>Feliz San Valentín, Alejandrita linda 🦝</p>
+        </div>
+    </div>
+
+    <script>
+        const btnSi = document.getElementById('btn-si');
+        const btnNo = document.getElementById('btn-no');
+        const mainText = document.getElementById('main-text');
+        const container = document.getElementById('main-container');
+        const questionScreen = document.getElementById('question-screen');
+        const successScreen = document.getElementById('success-screen');
+
+        let scale = 1;
+        let phrases = [
+            "Estás segura Alejandra?", 
+            "Andale vro", 
+            "Envdiosilla", 
+            "Si no quieres, me odias", 
+            "Andaleeee jajajajq", 
+            "Yo sé que si quieres",
+            "Buuuu",
+            "😔😔"
+        ];
+
+        // Función para mover el botón 'No'
+        const moveButton = (e) => {
+            // Evitar comportamiento default en tactil
+            if(e && e.type === 'touchstart') e.preventDefault();
+
+            // Cambiar texto aleatorio
+            const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            mainText.innerText = randomPhrase;
+
+            // Hacer crecer el botón 'Sí'
+            scale += 0.3;
+            btnSi.style.transform = `scale(${scale})`;
+            
+            // Obtener dimensiones del contenedor
+            const containerRect = container.getBoundingClientRect();
+            const btnRect = btnNo.getBoundingClientRect();
+
+            // Calcular nueva posición asegurando que quede dentro del contenedor
+            // Se resta el tamaño del botón y un margen de seguridad (padding)
+            const padding = 20;
+            const maxX = containerRect.width - btnRect.width - padding;
+            const maxY = containerRect.height - btnRect.height - padding;
+
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+
+            // Aplicar posición absoluta si no la tiene
+            btnNo.style.position = 'absolute';
+            btnNo.style.left = `${randomX}px`;
+            btnNo.style.top = `${randomY}px`;
+        };
+
+        // Función para aceptar
+        const acceptProposal = () => {
+            questionScreen.style.display = 'none';
+            successScreen.style.display = 'flex';
+            
+            // Lanzar un poco de confeti simple con emojis (opcional visual)
+            createHearts();
+        };
+
+        // Eventos para el botón 'No' (Mouse y Touch)
+        btnNo.addEventListener('mouseover', moveButton);
+        btnNo.addEventListener('click', moveButton);
+        btnNo.addEventListener('touchstart', moveButton);
+
+        // Eventos para el botón 'Sí'
+        btnSi.addEventListener('click', acceptProposal);
+        btnSi.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Prevenir doble disparo en algunos móviles
+            acceptProposal();
+        });
+
+        // Efecto visual extra (Corazones cayendo)
+        function createHearts() {
+            const interval = setInterval(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.style.position = 'fixed';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '-50px';
+                heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+                heart.style.transition = 'top 3s linear, opacity 3s';
+                document.body.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.style.top = '110vh';
+                    heart.style.opacity = '0';
+                }, 100);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 3000);
+            }, 100);
+
+            // Detener corazones después de 5 segundos
+            setTimeout(() => clearInterval(interval), 5000);
+        }
+    </script>
+</body>
+</html>
